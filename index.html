@@ -8,9 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=print-layout-3" />
+    <link rel="stylesheet" href="styles.css?v=location-select-1" />
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="app.js?v=location-label-1" defer></script>
+    <script src="app.js?v=responsibility-independent-1" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -84,7 +84,7 @@
               <label for="checklistTitle">表單名稱</label>
               <input id="checklistTitle" type="text" value="現場作業自檢表" maxlength="60" />
             </div>
-            <p class="sync-hint"><i data-lucide="link-2"></i> 日期與檢查項目以第一張照片為準，其餘照片自動同步</p>
+            <p class="sync-hint"><i data-lucide="link-2"></i> 日期、檢查項目與位置以第一張照片為準；一般檢查標準同步，責任歸屬與實際狀況由每張照片分別填寫</p>
 
             <div class="table-wrap">
               <table>
@@ -120,9 +120,6 @@
         </section>
         <footer class="page-footer"><span>檢點 CHECK <span class="footer-mark">●</span> 現場檢查，清楚一點。</span><span>檢查照片與紀錄僅保留於目前瀏覽器工作階段</span></footer>
       </main>
-      <datalist id="buildingOptions"><option value="A棟"></option><option value="B棟"></option></datalist>
-      <datalist id="floorOptions"><option value="B2F"></option><option value="B1F"></option><option value="1F"></option><option value="2F"></option><option value="3F"></option><option value="4F"></option><option value="5F"></option><option value="6F"></option><option value="7F"></option><option value="8F"></option><option value="9F"></option><option value="10F"></option><option value="11F"></option><option value="12F"></option><option value="13F"></option><option value="R1F"></option><option value="R2F"></option></datalist>
-      <datalist id="roomOptions"><option value="01"></option><option value="02"></option><option value="03"></option><option value="101"></option><option value="102"></option><option value="201"></option><option value="202"></option><option value="A20-1"></option><option value="A20-2"></option><option value="A26-1"></option><option value="A26-2"></option><option value="B15-1"></option><option value="B15-2"></option></datalist>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
   </body>

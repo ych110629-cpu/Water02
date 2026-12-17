@@ -22,6 +22,17 @@ const inspectionOptions = [
 ];
 const lineLocationInspection = "防水工程-外牆樓層接縫";
 const damageRecordInspection = "防水完成破壞紀錄";
+const buildingOptions = ["A棟", "B棟"];
+const floorOptions = [
+  "B2F", "B1F", "1F", "2F", "3F", "4F", "5F", "6F", "7F", "8F",
+  "9F", "10F", "11F", "12F", "13F", "R1F", "R2F",
+];
+const roomOptions = [
+  ...Array.from({ length: 27 }, (_, index) => `A${index + 1}`),
+  ...Array.from({ length: 21 }, (_, index) => `B${index + 1}`),
+  "01", "02", "03", "101", "102", "201", "202",
+  "A20-1", "A20-2", "A26-1", "A26-2", "B15-1", "B15-2",
+];
 const responsibilityOptions = [
   "土建",
   "機電",
@@ -115,6 +126,14 @@ function formatLineLocation(parts) {
   return `X(${parts.x1})~X(${parts.x2});Y(${parts.y1})~Y(${parts.y2})`;
 }
 
+function renderLocationSelect(options, value, placeholder, field, index) {
+  const availableOptions = value && !options.includes(value) ? [...options, value] : options;
+  return `<select data-field="${field}" aria-label="第 ${index + 1} 筆${placeholder}選單" ${index === getSyncSourceIndex() ? "" : "disabled title='依第一張照片同步'"}>
+    <option value=""${value ? "" : " selected"}>${placeholder}</option>
+    ${availableOptions.map((option) => `<option value="${escapeHtml(option)}"${value === option ? " selected" : ""}>${escapeHtml(option)}</option>`).join("")}
+  </select>`;
+}
+
 function renderRoomField(item, index) {
   if (item.item === lineLocationInspection) {
     const parts = parseLineLocation(item.room);
@@ -125,7 +144,7 @@ function renderRoomField(item, index) {
       <input data-location-part="y2" inputmode="numeric" pattern="[0-9]*" maxlength="2" aria-label="第 ${index + 1} 筆位置 Y 終點" value="${escapeHtml(parts.y2)}" /><span>)</span>
     </span></label>`;
   }
-  return `<label class="location-field"><span>房號</span><input list="roomOptions" data-field="room" aria-label="第 ${index + 1} 筆房號" value="${escapeHtml(item.room)}" placeholder="選擇／輸入" /></label>`;
+  return `<label class="location-field"><span>房號</span>${renderLocationSelect(roomOptions, item.room, "請選擇房號", "room", index)}</label>`;
 }
 
 function getStandardOptions(item) {
@@ -140,8 +159,9 @@ function renderStandardField(item, index) {
   const options = getStandardOptions(item);
   const label = getStandardLabel(item);
   const placeholder = item.item === damageRecordInspection ? "請選擇責任歸屬" : "請選擇檢查標準";
+  const independentlySelectable = item.item === damageRecordInspection;
   return `<label class="record-long-field record-standard-field"><span>${label}：</span>
-          <select data-field="standard" aria-label="第 ${index + 1} 筆${label}選單" ${index === getSyncSourceIndex() ? "" : "disabled title='依第一張照片同步'"}>
+          <select data-field="standard" aria-label="第 ${index + 1} 筆${label}選單" ${independentlySelectable || index === getSyncSourceIndex() ? "" : "disabled title='依第一張照片同步'"}>
             <option value=""${options.includes(item.standard) ? "" : " selected"}>${placeholder}</option>
             ${options.map((option) => `<option value="${escapeHtml(option)}"${item.standard === option ? " selected" : ""}>${escapeHtml(option)}</option>`).join("")}
           </select>
@@ -150,13 +170,13 @@ function renderStandardField(item, index) {
 
 function renderActualField(item, index) {
   const damageSelect = item.item === damageRecordInspection && item.actualChoice !== "手動輸入"
-    ? `<select data-field="actualChoice" aria-label="第 ${index + 1} 筆破壞原因選單" ${index === getSyncSourceIndex() ? "" : "disabled title='依第一張照片同步'"}>
+    ? `<select data-field="actualChoice" aria-label="第 ${index + 1} 筆破壞原因選單">
         <option value=""${damageActualOptions.includes(item.actualChoice) ? "" : " selected"}>請選擇破壞原因</option>
         ${damageActualOptions.map((option) => `<option value="${escapeHtml(option)}"${item.actualChoice === option ? " selected" : ""}>${escapeHtml(option)}</option>`).join("")}
       </select>`
     : "";
   const manualTextarea = item.item === damageRecordInspection && item.actualChoice === "手動輸入"
-    ? `<textarea data-field="actual" aria-label="第 ${index + 1} 筆實際情況手動輸入" placeholder="請手動輸入實際情況" ${index === getSyncSourceIndex() ? "" : "disabled title='依第一張照片同步'"}>${escapeHtml(item.actual)}</textarea>`
+    ? `<textarea data-field="actual" aria-label="第 ${index + 1} 筆實際情況手動輸入" placeholder="請手動輸入實際情況">${escapeHtml(item.actual)}</textarea>`
     : item.item !== damageRecordInspection
       ? `<textarea data-field="actual" aria-label="第 ${index + 1} 筆實際情況" placeholder="請填寫實際檢查結果">${escapeHtml(item.actual)}</textarea>`
       : "";
@@ -183,8 +203,8 @@ function renderChecklist() {
             ${inspectionOptions.map((option) => `<option value="${escapeHtml(option)}"${item.item === option ? " selected" : ""}>${escapeHtml(option)}</option>`).join("")}
           </select></label>
           <div class="location-selects${item.item === lineLocationInspection ? " line-location-selects" : ""}" aria-label="檢查位置">
-            <label class="location-field"><span>棟別</span><input list="buildingOptions" data-field="building" aria-label="第 ${index + 1} 筆棟別" value="${escapeHtml(item.building)}" placeholder="選擇／輸入" ${index === masterIndex ? "" : "disabled title='依第一張照片同步'"} /></label>
-            <label class="location-field"><span>樓層</span><input list="floorOptions" data-field="floor" aria-label="第 ${index + 1} 筆樓層" value="${escapeHtml(item.floor)}" placeholder="選擇／輸入" ${index === masterIndex ? "" : "disabled title='依第一張照片同步'"} /></label>
+            <label class="location-field"><span>棟別</span>${renderLocationSelect(buildingOptions, item.building, "請選擇棟別", "building", index)}</label>
+            <label class="location-field"><span>樓層</span>${renderLocationSelect(floorOptions, item.floor, "請選擇樓層", "floor", index)}</label>
             ${renderRoomField(item, index)}
           </div>
         </div>
@@ -207,9 +227,9 @@ function createRecord(photo = null) {
     building,
     floor: master?.floor || "",
     room: photo && master?.item !== lineLocationInspection ? nextRoomNumber(building) : "",
-    standard: master?.standard || "",
-    actualChoice: master?.actualChoice || "",
-    actual: master?.item === damageRecordInspection ? master?.actual || "" : master?.standard || "",
+    standard: master?.item === damageRecordInspection ? "" : master?.standard || "",
+    actualChoice: "",
+    actual: "",
     photo,
   };
 }
@@ -369,14 +389,6 @@ checklistBody.addEventListener("input", (event) => {
   if (field && row) {
     const index = Number(row.dataset.index);
     checklistItems[index][field] = event.target.value;
-    if (field === "actual" && index === getSyncSourceIndex() && checklistItems[index].item === damageRecordInspection) {
-      checklistItems.forEach((item) => {
-        item.actual = event.target.value;
-      });
-      checklistBody.querySelectorAll('[data-field="actual"]').forEach((control) => {
-        if (control !== event.target) control.value = event.target.value;
-      });
-    }
   }
 });
 checklistBody.addEventListener("change", (event) => {
@@ -388,7 +400,11 @@ checklistBody.addEventListener("change", (event) => {
   if (field === "room") {
     reorderRoomNumbers(index, event.target.value);
   }
-  if (index === getSyncSourceIndex() && ["checkDate", "item", "building", "floor", "standard", "actualChoice"].includes(field)) {
+  const syncsStandard = checklistItems[index].item !== damageRecordInspection;
+  if (index === getSyncSourceIndex() && (
+    ["checkDate", "item", "building", "floor"].includes(field)
+    || (field === "standard" && syncsStandard)
+  )) {
     syncPrimaryField(field, event.target.value);
     if (field === "item") {
       checklistItems.forEach((item) => {
@@ -415,30 +431,14 @@ checklistBody.addEventListener("change", (event) => {
       updateStandardFieldModes();
       updateActualFieldModes();
     }
-    if (field === "standard") {
-      if (checklistItems[index].item !== damageRecordInspection) {
-        checklistItems.forEach((item) => {
-          item.actual = event.target.value;
-        });
-        checklistBody.querySelectorAll('[data-field="actual"]').forEach((control) => {
-          control.value = event.target.value;
-        });
-      }
-    }
-    if (field === "actualChoice" && checklistItems[index].item === damageRecordInspection) {
-      checklistItems.forEach((item) => {
-        item.actualChoice = event.target.value;
-        item.actual = event.target.value === "手動輸入" ? "" : event.target.value;
-      });
-      checklistBody.querySelectorAll('[data-field="actualChoice"]').forEach((control) => {
-        control.value = event.target.value;
-      });
-      updateActualFieldModes();
-    }
     if (field === "building") {
       const { count, limit } = assignRoomNumbers(event.target.value);
       if (limit && count > limit) notify(`${event.target.value}房號最多編至 ${limit}，超出部分請手動確認。`);
     }
+  }
+  if (field === "actualChoice" && checklistItems[index].item === damageRecordInspection) {
+    checklistItems[index].actual = event.target.value === "手動輸入" ? "" : event.target.value;
+    updateActualFieldModes();
   }
 });
 checklistBody.addEventListener("click", (event) => {

@@ -108,9 +108,9 @@ tbody tr > td { border: 1px solid #424b45; }
 .location-field { display: flex; min-width: 0; align-items: center; gap: 5px; padding: 2px 7px; color: #26332c; font-size: 9px; }
 .location-field + .location-field { border-left: 1px solid #d5dbd6; }
 .location-field span { flex: 0 0 auto; }
-.location-field input { width: 100%; min-width: 0; padding: 2px; border: 0; background: transparent; color: #26332c; font: inherit; }
-.location-field input:disabled { color: #67766c; opacity: 1; }
-.location-field input:focus { outline: 1px solid #9ebc92; background: #fffefa; }
+.location-field input, .location-field select { width: 100%; min-width: 0; padding: 2px; border: 0; background: transparent; color: #26332c; font: inherit; }
+.location-field input:disabled, .location-field select:disabled { color: #67766c; opacity: 1; }
+.location-field input:focus, .location-field select:focus { outline: 1px solid #9ebc92; background: #fffefa; }
 .line-location-field { flex-wrap: nowrap; }
 .line-location-inputs { display: flex; flex-wrap: nowrap; align-items: center; gap: 0; min-width: 0; white-space: nowrap; }
 .line-location-inputs input { width: 22px; min-width: 22px; max-width: 22px; padding: 1px 2px !important; text-align: center; }
